@@ -1,0 +1,234 @@
+{#
+    KERN UX form theme (https://www.kern-ux.de/komponenten/form-inputs/)
+
+    Built on top of Symfony's form_div_layout, analogous to bootstrap_5_layout.
+    Markup mirrors the Kern Twig components in templates/components/Kern/
+    (Checkbox, Fieldset, Button) and the class inventory of
+    assets/vendor/@kern-ux/native/dist/kern.min.css.
+
+    Usage per template:  {% form_theme form 'form/kern_layout.html.twig' %}
+    or globally via twig.form_themes.
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{# Widgets #}
+
+{%- block form_widget_simple -%}
+    {%- if type is not defined or type != 'hidden' -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-form-input__input' ~ (errors|length > 0 ? ' kern-form-input__input--error'))|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-form-input__input' ~ (errors|length > 0 ? ' kern-form-input__input--error'))|trim}) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-form-input__select' ~ (errors|length > 0 ? ' kern-form-input__select--error'))|trim}) -%}
+    <div class="kern-form-input__select-wrapper">
+        {{- parent() -}}
+    </div>
+{%- endblock choice_widget_collapsed -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-fieldset__body')|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form %}
+            {{- form_widget(child, {translation_domain: choice_translation_domain}) -}}
+        {% endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-form-check__checkbox' ~ (errors|length > 0 ? ' kern-form-check__checkbox--error'))|trim}) -%}
+    <div class="kern-form-check{% if errors|length > 0 %} kern-form-check--error{% endif %}">
+        {{- form_label(form, null, {widget: parent()}) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_widget -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' kern-form-check__radio' ~ (errors|length > 0 ? ' kern-form-check__radio--error'))|trim}) -%}
+    <div class="kern-form-check{% if errors|length > 0 %} kern-form-check--error{% endif %}">
+        {{- form_label(form, null, {widget: parent()}) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock radio_widget -%}
+
+{%- block money_widget -%}
+    {%- set prepend = not (money_pattern starts with '{{') -%}
+    {%- set append = not (money_pattern ends with '}}') -%}
+    {%- if prepend or append -%}
+        <div class="kern-input-group">
+            {%- if prepend -%}
+                <span class="kern-input-group-text">{{ money_pattern|form_encode_currency }}</span>
+            {%- endif -%}
+            {{- block('form_widget_simple') -}}
+            {%- if append -%}
+                <span class="kern-input-group-text">{{ money_pattern|form_encode_currency }}</span>
+            {%- endif -%}
+        </div>
+    {%- else -%}
+        {{- block('form_widget_simple') -}}
+    {%- endif -%}
+{%- endblock money_widget -%}
+
+{%- block percent_widget -%}
+    {%- if symbol -%}
+        <div class="kern-input-group">
+            {{- block('form_widget_simple') -}}
+            <span class="kern-input-group-text">{{ symbol }}</span>
+        </div>
+    {%- else -%}
+        {{- block('form_widget_simple') -}}
+    {%- endif -%}
+{%- endblock percent_widget -%}
+
+{%- block button_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('kern-btn--primary') ~ ' kern-btn')|trim}) -%}
+    <button type="{{ type|default('button') }}" {{ block('button_attributes') }}>
+        <span class="kern-label">{{- block('form_label_content') -}}</span>
+    </button>
+{%- endblock button_widget -%}
+
+{# Labels #}
+
+{%- block form_label -%}
+    {% if label is not same as(false) -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' kern-label')|trim}) -%}
+        {% if not compound -%}
+            {% set label_attr = label_attr|merge({for: id}) %}
+        {%- endif -%}
+        <{{ element|default('label') }}{% if label_attr %}{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}{% endif %}>
+            {{- block('form_label_content') -}}
+            {#- KERN marks optional inputs instead of required ones -#}
+            {%- if not required %} <span class="kern-label__optional">(optional)</span>{% endif -%}
+        </{{ element|default('label') }}>
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{%- block checkbox_radio_label -%}
+    {#- Do not display the label if widget is not defined in order to prevent double label rendering -#}
+    {%- if widget is defined -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' kern-label')|trim}) -%}
+        {%- if not compound -%}
+            {%- set label_attr = label_attr|merge({for: id}) -%}
+        {%- endif -%}
+        {{ widget|raw }}
+        <label{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- block('form_label_content') -}}
+        </label>
+    {%- endif -%}
+{%- endblock checkbox_radio_label -%}
+
+{%- block checkbox_label -%}
+    {{- block('checkbox_radio_label') -}}
+{%- endblock checkbox_label -%}
+
+{%- block radio_label -%}
+    {{- block('checkbox_radio_label') -}}
+{%- endblock radio_label -%}
+
+{# Help #}
+
+{% block form_help -%}
+    {%- if help -%}
+        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' kern-hint')|trim}) -%}
+        <div id="{{ id }}_help"{% with {attr: help_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- block('form_help_content') -}}
+        </div>
+    {%- endif -%}
+{%- endblock form_help %}
+
+{# Errors #}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        {%- if form is rootform -%}
+            <div class="kern-alert kern-alert--danger" role="alert">
+                <div class="kern-alert__header">
+                    <span class="kern-icon kern-icon--danger" aria-hidden="true"></span>
+                    <span class="kern-title">Das Formular enthält Fehler</span>
+                </div>
+                <div class="kern-alert__body">
+                    {%- for error in errors -%}
+                        <p class="kern-body">{{ error.message }}</p>
+                    {%- endfor -%}
+                </div>
+            </div>
+        {%- else -%}
+            {%- for error in errors -%}
+                <p class="kern-error" id="{{ id }}_error{{ loop.index }}">
+                    <span class="kern-icon kern-icon--danger" aria-hidden="true"></span>
+                    <span class="kern-body">{{ error.message }}</span>
+                </p>
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{# Rows #}
+
+{#-
+    Backport of the form_row block introduced with form_row_render in
+    Symfony 7.4: computes aria-describedby/aria-invalid and delegates to
+    form_row_render, so the theme also works on twig-bridge 6.4 - 7.3
+    where the base layout's form_row never calls form_row_render.
+-#}
+{%- block form_row -%}
+    {%- set attr = {} -%}
+    {%- set aria_describedby = [] -%}
+    {%- if help -%}
+        {%- set aria_describedby = aria_describedby|merge([id ~ '_help']) -%}
+    {%- endif -%}
+    {%- if errors|length > 0 -%}
+        {%- set aria_describedby = aria_describedby|merge(errors|map((_, index) => id ~ '_error' ~ (index + 1))) -%}
+    {%- endif -%}
+    {%- if aria_describedby|length > 0 -%}
+        {%- set attr = attr|merge({'aria-describedby': aria_describedby|join(' ')}) -%}
+    {%- endif -%}
+    {%- if errors|length > 0 -%}
+        {%- set attr = attr|merge({'aria-invalid': 'true'}) -%}
+    {%- endif -%}
+    {%- set widget_attr = {attr: attr} -%}
+    {{- block('form_row_render') -}}
+{%- endblock form_row -%}
+
+{%- block form_row_render -%}
+    {%- if expanded is defined and expanded -%}
+        {#- Choice groups (radios/checkboxes) render as a Kern fieldset: legend, hint, body, error -#}
+        {%- set row_class = (row_attr.class|default('') ~ ' kern-fieldset' ~ (errors|length > 0 ? ' kern-fieldset--error'))|trim -%}
+        <fieldset{% with {attr: row_attr|merge({class: row_class})} %}{{ block('attributes') }}{% endwith %}{% if widget_attr.attr['aria-describedby'] is defined %} aria-describedby="{{ widget_attr.attr['aria-describedby'] }}"{% endif %}>
+            {{- form_label(form, null, {element: 'legend', label_attr: {class: 'kern-label--large'}}) -}}
+            {{- form_help(form) -}}
+            {{- form_widget(form) -}}
+            {{- form_errors(form) -}}
+        </fieldset>
+    {%- elseif checked is defined -%}
+        {#- Single checkbox/radio: .kern-form-check markup (incl. label + errors) renders in the widget -#}
+        <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+        </div>
+    {%- else -%}
+        {%- set row_class = (row_attr.class|default('') ~ ' kern-form-input' ~ (errors|length > 0 ? ' kern-form-input--error'))|trim -%}
+        <div{% with {attr: row_attr|merge({class: row_class})} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_help(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_errors(form) -}}
+        </div>
+    {%- endif -%}
+{%- endblock form_row_render -%}
+
+{# Support #}
+
+{%- block widget_attributes -%}
+    {#- KERN recommends aria-required over the native required attribute -#}
+    id="{{ id }}" name="{{ full_name }}"
+    {%- if disabled %} disabled="disabled"{% endif -%}
+    {%- if required %} aria-required="true"{% endif -%}
+    {{ block('attributes') }}
+{%- endblock widget_attributes -%}
