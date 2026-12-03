@@ -84,6 +84,77 @@ Expanded choices become a KERN fieldset:
 </fieldset>
 ```
 
+Errors on the root form render as a KERN alert:
+
+```html
+<div class="kern-alert kern-alert--danger" role="alert">
+    <div class="kern-alert__header">
+        <span class="kern-icon kern-icon--danger" aria-hidden="true"></span>
+        <h2 class="kern-title">Das Formular enthält Fehler</h2>
+    </div>
+    <div class="kern-alert__body">
+        <p class="kern-body">Etwas ist schiefgelaufen.</p>
+    </div>
+</div>
+```
+
+Errors on a single field render inline instead, wired to the input through
+`aria-describedby`.
+
+## Customisation
+
+### Error summary heading
+
+When the root form has errors, the theme renders a KERN alert whose title is a
+heading. A heading — rather than a `<span>` — is what lets screen reader users jump
+straight to the summary instead of tabbing through the form. KERN permits it here
+because the title is followed by the error list; an alert with no following content
+has to stay a paragraph (BITV criterion 9.1.3.1a).
+
+The level defaults to `h2`. Since the right level depends on the surrounding
+document outline, set it per project:
+
+```yaml
+# config/packages/twig.yaml
+twig:
+    globals:
+        kern_error_summary_element: 'h3'
+```
+
+For anything beyond the element, override the blocks in your own theme:
+
+```twig
+{% use '@KernUxFormTheme/kern_layout.html.twig' %}
+
+{%- block form_errors_summary_title -%}
+    Bitte korrigieren Sie die folgenden Angaben
+{%- endblock -%}
+```
+
+`form_errors_summary` wraps the whole alert, `form_errors_summary_title` only its
+text.
+
+### Translations
+
+The two strings the theme contributes itself — the error summary title and the
+`(optional)` marker — go through the translator under the `KernUxFormTheme` domain.
+German and English catalogues ship with the bundle.
+
+The message ids are the German wordings, so an application that configures nothing
+renders exactly what the theme rendered before. To change or add a language,
+define the same ids in your own catalogue:
+
+```xml
+<!-- translations/KernUxFormTheme.fr.xlf -->
+<trans-unit id="form_errors_summary_title">
+    <source>Das Formular enthält Fehler</source>
+    <target>Le formulaire contient des erreurs</target>
+</trans-unit>
+```
+
+Error messages themselves come from your validation constraints and are translated
+by Symfony as usual; the theme does not touch them.
+
 ## Development
 
 ```bash

@@ -17,14 +17,23 @@ jobs:
                       symfony: '6.4.*'
                     - php: '8.2'
                       symfony: '6.4.*'
+                    - php: '8.2'
+                      symfony: '7.4.*'
                     - php: '8.3'
                       symfony: '7.4.*'
                     - php: '8.4'
                       symfony: '7.4.*'
+                    # Symfony 8.0 is no longer installable: PKSA-k1tg-4k6j-w4xf and
+                    # PKSA-3gxv-7xhq-mgmz affect the whole 8.0 branch with no fixed
+                    # 8.0.x release, so Composer blocks every version of it.
                     - php: '8.4'
-                      symfony: '8.0.*'
+                      symfony: '8.1.*'
                     - php: '8.5'
                       symfony: '8.1.*'
+                    # Symfony 8 requires PHP >= 8.4.1, so 8.2 cannot be paired
+                    # with an older PHP than this.
+                    - php: '8.5'
+                      symfony: '8.2.*'
         steps:
             - uses: actions/checkout@v4
 
