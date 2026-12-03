@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="de" target-language="en" datatype="plaintext" original="KernUxFormTheme">
+        <body>
+            <trans-unit id="form_errors_summary_title">
+                <source>Das Formular enthält Fehler</source>
+                <target>The form contains errors</target>
+            </trans-unit>
+            <trans-unit id="label_optional">
+                <source>(optional)</source>
+                <target>(optional)</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

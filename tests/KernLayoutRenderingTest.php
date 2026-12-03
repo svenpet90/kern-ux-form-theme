@@ -146,6 +146,73 @@ final class KernLayoutRenderingTest extends KernLayoutTestCase
         self::assertStringContainsString('Etwas ist schiefgelaufen.', $html);
     }
 
+    public function testErrorSummaryTitleIsAHeading(): void
+    {
+        // The summary alert has following content, so KERN allows a native
+        // heading here — and a heading is what lets screen reader users jump
+        // to the summary instead of tabbing through the form.
+        $html = $this->renderErrors($this->formWithRootError());
+
+        self::assertStringContainsString('<h2 class="kern-title">Das Formular enthält Fehler</h2>', $html);
+    }
+
+    public function testErrorSummaryHeadingLevelIsConfigurable(): void
+    {
+        // The right level depends on the surrounding document outline, which
+        // the theme cannot know.
+        $this->bootTwig(null, ['kern_error_summary_element' => 'h3']);
+
+        $html = $this->renderErrors($this->formWithRootError());
+
+        self::assertStringContainsString('<h3 class="kern-title">', $html);
+        self::assertStringNotContainsString('<h2', $html);
+    }
+
+    public function testErrorSummaryTitleIsTranslatable(): void
+    {
+        $this->bootTwig(new CatalogueTranslator([
+            'KernUxFormTheme' => ['Das Formular enthält Fehler' => 'The form contains errors'],
+        ]));
+
+        $html = $this->renderErrors($this->formWithRootError());
+
+        self::assertStringContainsString('The form contains errors', $html);
+        self::assertStringNotContainsString('Das Formular enthält Fehler', $html);
+    }
+
+    public function testErrorSummaryKeepsGermanWithoutACatalogue(): void
+    {
+        // The message id is the previous hard-coded wording, so applications
+        // that never configure the catalogue keep the output they had.
+        $this->bootTwig(new CatalogueTranslator([]));
+
+        $html = $this->renderErrors($this->formWithRootError());
+
+        self::assertStringContainsString('Das Formular enthält Fehler', $html);
+    }
+
+    public function testOptionalMarkerIsTranslatable(): void
+    {
+        $this->bootTwig(new CatalogueTranslator([
+            'KernUxFormTheme' => ['(optional)' => '(optional)'],
+        ]));
+        $form = $this->formFactory->createNamed('name', TextType::class, null, ['required' => false]);
+
+        $html = $this->renderLabel($form->createView());
+
+        self::assertStringContainsString('<span class="kern-label__optional">(optional)</span>', $html);
+    }
+
+    private function formWithRootError(): \Symfony\Component\Form\FormView
+    {
+        $form = $this->formFactory->createNamedBuilder('registration', FormType::class)
+            ->add('name', TextType::class)
+            ->getForm();
+        $form->addError(new FormError('Etwas ist schiefgelaufen.'));
+
+        return $form->createView();
+    }
+
     public function testSubmitButton(): void
     {
         $form = $this->formFactory->createNamed('send', SubmitType::class, null, ['label' => 'Absenden']);

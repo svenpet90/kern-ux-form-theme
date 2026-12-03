@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\Forms;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
@@ -30,14 +31,28 @@ abstract class KernLayoutTestCase extends TestCase
     protected function setUp(): void
     {
         $this->formFactory = Forms::createFormFactory();
+        $this->bootTwig();
+    }
 
+    /**
+     * Rebuilds the Twig environment. Call it from a test before rendering to
+     * exercise the theme with a translator, or with the Twig globals it reads.
+     *
+     * @param array<string, mixed> $globals
+     */
+    protected function bootTwig(?TranslatorInterface $translator = null, array $globals = []): void
+    {
         $loader = new FilesystemLoader([self::templateDir()]);
         // Makes {% use "form_div_layout.html.twig" %} resolvable.
         $loader->addPath(self::twigBridgeViewsDir().'/Form');
 
         $twig = new Environment($loader, ['strict_variables' => true]);
-        $twig->addExtension(new TranslationExtension());
+        $twig->addExtension(new TranslationExtension($translator));
         $twig->addExtension(new FormExtension());
+
+        foreach ($globals as $name => $value) {
+            $twig->addGlobal($name, $value);
+        }
 
         $rendererEngine = new TwigRendererEngine(['kern_layout.html.twig'], $twig);
         $twig->addRuntimeLoader(new FactoryRuntimeLoader([
