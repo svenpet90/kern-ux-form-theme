@@ -17,6 +17,8 @@ jobs:
                       symfony: '6.4.*'
                     - php: '8.2'
                       symfony: '6.4.*'
+                    - php: '8.2'
+                      symfony: '7.4.*'
                     - php: '8.3'
                       symfony: '7.4.*'
                     - php: '8.4'
@@ -28,6 +30,10 @@ jobs:
                       symfony: '8.1.*'
                     - php: '8.5'
                       symfony: '8.1.*'
+                    # Symfony 8 requires PHP >= 8.4.1, so 8.2 cannot be paired
+                    # with an older PHP than this.
+                    - php: '8.5'
+                      symfony: '8.2.*'
         steps:
             - uses: actions/checkout@v4
 
