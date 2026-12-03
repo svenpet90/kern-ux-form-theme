@@ -21,8 +21,11 @@ jobs:
                       symfony: '7.4.*'
                     - php: '8.4'
                       symfony: '7.4.*'
+                    # Symfony 8.0 is no longer installable: PKSA-k1tg-4k6j-w4xf and
+                    # PKSA-3gxv-7xhq-mgmz affect the whole 8.0 branch with no fixed
+                    # 8.0.x release, so Composer blocks every version of it.
                     - php: '8.4'
-                      symfony: '8.0.*'
+                      symfony: '8.1.*'
                     - php: '8.5'
                       symfony: '8.1.*'
         steps:
